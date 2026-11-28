@@ -11,6 +11,7 @@ import {
 import CurrencyItem from '../components/CurrencyItem';
 import { getExchangeRates } from '../services/exchangeService';
 import { EXCHANGE_API_CREDIT_URL } from '../constants/api';
+import { COLORS } from '../constants/theme';
 
 export default function RatesScreen({ navigation }) {
   const [rates, setRates] = useState([]);
@@ -105,12 +106,12 @@ export default function RatesScreen({ navigation }) {
 const styles = StyleSheet.create({
   list: { padding: 16 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-  message: { textAlign: 'center', color: '#555', marginTop: 12 },
-  header: { color: '#333', marginBottom: 12 },
-  error: { color: '#c62828', textAlign: 'center', marginBottom: 12 },
-  button: { backgroundColor: '#2196f3', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 4 },
+  message: { textAlign: 'center', color: COLORS.muted, marginTop: 12 },
+  header: { color: COLORS.text, marginBottom: 12 },
+  error: { color: COLORS.expense, textAlign: 'center', marginBottom: 12 },
+  button: { backgroundColor: COLORS.primary, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10 },
   buttonText: { color: '#fff', fontWeight: 'bold' },
   footer: { alignItems: 'center', marginTop: 8, marginBottom: 16 },
-  updated: { color: '#666', fontSize: 12 },
-  credit: { color: '#007AFF', fontSize: 12, marginTop: 4 },
+  updated: { color: COLORS.muted, fontSize: 12 },
+  credit: { color: COLORS.primary, fontSize: 12, marginTop: 4 },
 });

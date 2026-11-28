@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { formatGs, formatNumber, formatRate } from '../utils/format';
+import { COLORS } from '../constants/theme';
 
 // Conversor: moneda extranjera ↔ guaraníes, con la cotización recibida desde la lista
 export default function RateDetailScreen({ route }) {
@@ -47,15 +48,15 @@ export default function RateDetailScreen({ route }) {
 
 const styles = StyleSheet.create({
   container: { padding: 16 },
-  card: { backgroundColor: '#fff', borderRadius: 16, padding: 20, elevation: 2 },
+  card: { backgroundColor: COLORS.card, borderRadius: 18, padding: 20, elevation: 3 },
   flag: { fontSize: 48, textAlign: 'center' },
-  title: { fontSize: 22, fontWeight: 'bold', color: '#111', textAlign: 'center', marginTop: 4 },
-  rate: { fontSize: 18, color: '#2e7d32', fontWeight: 'bold', textAlign: 'center', marginTop: 6 },
+  title: { fontSize: 22, fontWeight: 'bold', color: COLORS.text, textAlign: 'center', marginTop: 4 },
+  rate: { fontSize: 18, color: COLORS.income, fontWeight: 'bold', textAlign: 'center', marginTop: 6 },
   section: { fontSize: 16, fontWeight: 'bold', marginTop: 24, marginBottom: 8 },
-  label: { color: '#666', marginBottom: 6 },
+  label: { color: COLORS.muted, marginBottom: 6 },
   input: {
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: COLORS.border,
     borderRadius: 8,
     padding: 12,
     fontSize: 18,
@@ -63,13 +64,13 @@ const styles = StyleSheet.create({
   },
   swapBtn: {
     alignSelf: 'center',
-    backgroundColor: '#f0f0f0',
+    backgroundColor: COLORS.accentSoft,
     paddingVertical: 8,
     paddingHorizontal: 20,
     borderRadius: 20,
     marginBottom: 12,
   },
-  swapText: { color: '#007AFF', fontWeight: '600' },
-  result: { fontSize: 26, fontWeight: 'bold', color: '#111' },
-  updated: { color: '#888', fontSize: 12, marginTop: 16 },
+  swapText: { color: COLORS.primary, fontWeight: '600' },
+  result: { fontSize: 26, fontWeight: 'bold', color: COLORS.text },
+  updated: { color: COLORS.muted, fontSize: 12, marginTop: 16 },
 });

@@ -1,27 +1,28 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
-  Button,
   Image,
   Linking,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useCameraPermissions } from 'expo-camera';
 import CameraCapture from '../components/CameraCapture';
 import ChipSelector from '../components/ChipSelector';
-import MovementItem from '../components/MovementItem';
+import ScreenHeader from '../components/ScreenHeader';
+import ContentSheet from '../components/ContentSheet';
 import { useExpenses } from '../context/ExpenseContext';
 import { today } from '../utils/format';
 import { CATEGORIES, MOVEMENT_TYPES } from '../constants/movements';
 import { COLORS } from '../constants/theme';
 
-export default function AddMovementScreen({ navigation }) {
-  const { expenses, addExpense } = useExpenses();
+export default function AddMovementScreen({ navigation, route }) {
+  const { addExpense } = useExpenses();
 
   // Estado del formulario
   const [type, setType] = useState('Expense');
@@ -34,6 +35,11 @@ export default function AddMovementScreen({ navigation }) {
   const [, requestPermission, getPermission] = useCameraPermissions();
   const [showCamera, setShowCamera] = useState(false);
   const [receiptUri, setReceiptUri] = useState(null);
+
+  // Si se llega desde un acceso rápido de Inicio ("Gasto" o "Ingreso"), se preselecciona el tipo
+  useEffect(() => {
+    if (route.params?.type) setType(route.params.type);
+  }, [route.params?.type]);
 
   // Permiso contextual: se solicita solo cuando el usuario pulsa "Adjuntar comprobante".
   // Si fue bloqueado (canAskAgain = false), solo se puede activar desde los ajustes del sistema.
@@ -54,12 +60,12 @@ export default function AddMovementScreen({ navigation }) {
         [
           { text: 'Cancelar', style: 'cancel' },
           { text: 'Abrir ajustes', onPress: () => Linking.openSettings() },
-        ]
+        ],
       );
     } else {
       Alert.alert(
         'Permiso necesario',
-        'Usamos la cámara solo para fotografiar comprobantes. Podés guardar el movimiento sin foto.'
+        'Usamos la cámara solo para fotografiar comprobantes. Podés guardar el movimiento sin foto.',
       );
     }
   };
@@ -84,102 +90,148 @@ export default function AddMovementScreen({ navigation }) {
     setCategory('');
     setDate(today());
     setReceiptUri(null);
+    navigation.navigate('Inicio');
   };
 
   if (showCamera) {
     return <CameraCapture onCapture={handleCapture} onCancel={() => setShowCamera(false)} />;
   }
 
-  const lastMovements = [...expenses].reverse().slice(0, 3);
-
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps='handled'>
-      <ChipSelector
-        options={MOVEMENT_TYPES}
-        selected={type}
-        onSelect={setType}
-        activeColor={COLORS.expenseType}
-        large
-      />
+    <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps='handled'>
+      <ScreenHeader title='Nuevo movimiento' subtitle='Registrá un gasto o un ingreso'>
+        <View style={styles.segment}>
+          {MOVEMENT_TYPES.map((option) => {
+            const active = option.value === type;
+            return (
+              <Pressable
+                key={option.value}
+                style={[styles.segmentBtn, active && styles.segmentBtnActive]}
+                onPress={() => setType(option.value)}
+              >
+                <Text style={[styles.segmentText, active && styles.segmentTextActive]}>
+                  {option.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </ScreenHeader>
 
-      <Text style={styles.title}>Agregar {type === 'Expense' ? 'gasto' : 'ingreso'}</Text>
-
-      <View style={styles.box}>
-        <TextInput style={styles.input} placeholder='Descripción' value={name} onChangeText={setName} />
-        <TextInput
-          style={styles.input}
-          placeholder='Monto (₲)'
-          keyboardType='numeric'
-          value={amount}
-          onChangeText={setAmount}
-        />
-        <ChipSelector options={CATEGORIES} selected={category} onSelect={setCategory} />
-        <TextInput
-          style={styles.input}
-          placeholder='Fecha (AAAA-MM-DD)'
-          value={date}
-          onChangeText={setDate}
-        />
-
-        <TouchableOpacity style={styles.receiptBtn} onPress={handleAttachReceipt}>
-          <Text style={styles.receiptBtnText}>
-            {receiptUri ? '☑ Comprobante adjunto' : '📷 Adjuntar comprobante'}
-          </Text>
-        </TouchableOpacity>
-        {receiptUri && (
-          <Image source={{ uri: receiptUri }} style={styles.receiptThumbnail} resizeMode='cover' />
-        )}
-
-        <Button title='Guardar' onPress={handleSave} />
-      </View>
-
-      <Text style={styles.title}>Últimos movimientos</Text>
-      {lastMovements.length === 0 ? (
-        <Text style={styles.empty}>Todavía no hay movimientos.</Text>
-      ) : (
-        lastMovements.map((item) => (
-          <MovementItem
-            key={item.id}
-            movement={item}
-            onPress={() =>
-              navigation.navigate('Movimientos', { screen: 'MovementDetail', params: { id: item.id } })
-            }
+      <ContentSheet>
+        <View style={styles.card}>
+          <Text style={styles.label}>Descripción</Text>
+          <TextInput
+            style={styles.input}
+            placeholder='Ej.: Supermercado'
+            value={name}
+            onChangeText={setName}
           />
-        ))
-      )}
+
+          <Text style={styles.label}>Monto</Text>
+          <TextInput
+            style={[styles.input, styles.amountInput]}
+            placeholder='₲ 0'
+            keyboardType='numeric'
+            value={amount}
+            onChangeText={setAmount}
+          />
+
+          <Text style={styles.label}>Categoría</Text>
+          <ChipSelector
+            options={CATEGORIES}
+            selected={category}
+            onSelect={setCategory}
+            activeColor={COLORS.primary}
+          />
+
+          <Text style={styles.label}>Fecha</Text>
+          <TextInput
+            style={styles.input}
+            placeholder='AAAA-MM-DD'
+            value={date}
+            onChangeText={setDate}
+          />
+
+          <Pressable style={styles.receiptBtn} onPress={handleAttachReceipt}>
+            <Ionicons
+              name={receiptUri ? 'checkmark-circle' : 'camera-outline'}
+              size={20}
+              color={COLORS.primary}
+            />
+            <Text style={styles.receiptBtnText}>
+              {receiptUri ? 'Comprobante adjunto' : 'Adjuntar comprobante'}
+            </Text>
+          </Pressable>
+          {receiptUri && (
+            <Image
+              source={{ uri: receiptUri }}
+              style={styles.receiptThumbnail}
+              resizeMode='cover'
+            />
+          )}
+
+          <Pressable style={styles.saveBtn} onPress={handleSave}>
+            <Text style={styles.saveText}>Guardar {type === 'Expense' ? 'gasto' : 'ingreso'}</Text>
+          </Pressable>
+        </View>
+      </ContentSheet>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { paddingTop: 60, paddingHorizontal: 20, paddingBottom: 24 },
-  box: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 1,
+  scroll: { flexGrow: 1 },
+  segment: {
+    flexDirection: 'row',
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    borderRadius: 24,
+    padding: 4,
+    marginTop: 16,
   },
-  title: { fontSize: 22, fontWeight: 'bold', marginVertical: 16 },
+  segmentBtn: { flex: 1, paddingVertical: 10, borderRadius: 20, alignItems: 'center' },
+  segmentBtnActive: { backgroundColor: COLORS.card },
+  segmentText: { color: COLORS.onHeader, fontWeight: '600' },
+  segmentTextActive: { color: COLORS.primary },
+  card: {
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 18,
+    padding: 20,
+  },
+  label: { color: COLORS.muted, fontSize: 13, marginBottom: 6 },
   input: {
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 5,
-    padding: 10,
-    marginBottom: 10,
-    width: '100%',
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.background,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 14,
+    color: COLORS.text,
   },
+  amountInput: { fontSize: 20, fontWeight: 'bold' },
   receiptBtn: {
-    backgroundColor: '#f0f0f0',
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 10,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: COLORS.primary,
+    backgroundColor: COLORS.cardSoft,
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 12,
   },
-  receiptBtnText: { color: COLORS.accent, fontWeight: '500' },
-  receiptThumbnail: { width: '100%', height: 120, borderRadius: 8, marginBottom: 10 },
-  empty: { color: '#555' },
+  receiptBtnText: { color: COLORS.primary, fontWeight: '600' },
+  receiptThumbnail: { width: '100%', height: 140, borderRadius: 10, marginBottom: 12 },
+  saveBtn: {
+    backgroundColor: COLORS.highlight,
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  saveText: { color: COLORS.primary, fontWeight: 'bold', fontSize: 16 },
 });

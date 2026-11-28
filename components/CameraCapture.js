@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { CameraView } from 'expo-camera';
+import { COLORS } from '../constants/theme';
 
 // Cámara a pantalla completa para fotografiar un comprobante.
 // onCapture(uri): se llama con la ruta de la foto  ·  onCancel(): cierra la cámara
@@ -41,14 +42,14 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   captureBtn: {
-    backgroundColor: '#007AFF',
+    backgroundColor: COLORS.primary,
     paddingVertical: 14,
     paddingHorizontal: 40,
     borderRadius: 30,
   },
   captureText: { color: '#fff', fontSize: 16, fontWeight: '600' },
   cancelBtn: {
-    backgroundColor: '#FF3B30',
+    backgroundColor: COLORS.danger,
     paddingVertical: 10,
     paddingHorizontal: 30,
     borderRadius: 20,

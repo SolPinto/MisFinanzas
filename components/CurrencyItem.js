@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, View, Text, StyleSheet } from 'react-native';
 import { formatRate } from '../utils/format';
+import { COLORS } from '../constants/theme';
 
 // Fila de la lista de cotizaciones: bandera, moneda y valor en guaraníes
 export default function CurrencyItem({ flag, code, name, value, onPress }) {
@@ -20,7 +21,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.card,
     borderRadius: 12,
     padding: 14,
     marginBottom: 10,
@@ -28,7 +29,7 @@ const styles = StyleSheet.create({
   },
   flag: { fontSize: 28, marginRight: 12 },
   info: { flex: 1 },
-  code: { fontSize: 16, fontWeight: 'bold', color: '#111' },
-  name: { color: '#666', marginTop: 2 },
-  value: { fontSize: 16, fontWeight: 'bold', color: '#111' },
+  code: { fontSize: 16, fontWeight: 'bold', color: COLORS.text },
+  name: { color: COLORS.muted, marginTop: 2 },
+  value: { fontSize: 16, fontWeight: 'bold', color: COLORS.text },
 });

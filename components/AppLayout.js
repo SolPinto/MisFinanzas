@@ -1,38 +1,12 @@
 import React from 'react';
-import { View, StyleSheet, Dimensions, StatusBar } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useTheme } from '@react-navigation/native';
+import { View, StyleSheet } from 'react-native';
+import { COLORS } from '../constants/theme';
 
-const { height, width } = Dimensions.get('window');
-
+// Contenedor común de todas las pantallas (fondo de la app)
 export default function AppLayout({ children }) {
-  const { colors } = useTheme();
-
-  return (
-    <View style={styles.screen}>
-      <LinearGradient
-        colors={[colors.background, 'transparent']}
-        style={styles.gradient}
-      />
-      <StatusBar barStyle='dark-content' backgroundColor={colors.background} />
-      <View style={styles.container}>{children}</View>
-    </View>
-  );
+  return <View style={styles.screen}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
-  container: {
-    flex: 1,
-  },
-  gradient: {
-    height: height / 1.2,
-    width: width,
-    position: 'absolute',
-    top: 0,
-    left: 0,
-  },
+  screen: { flex: 1, backgroundColor: COLORS.background },
 });
