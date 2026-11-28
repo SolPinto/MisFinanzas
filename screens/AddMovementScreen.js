@@ -16,14 +16,8 @@ import ChipSelector from '../components/ChipSelector';
 import MovementItem from '../components/MovementItem';
 import { useExpenses } from '../context/ExpenseContext';
 import { today } from '../utils/format';
-
-const TYPES = [
-  { value: 'Expense', label: 'Gasto' },
-  { value: 'Income', label: 'Ingreso' },
-];
-const CATEGORIES = ['Comida', 'Transporte', 'Servicios', 'Salud', 'Estudio', 'Sueldo', 'Otros'].map(
-  (cat) => ({ value: cat, label: cat })
-);
+import { CATEGORIES, MOVEMENT_TYPES } from '../constants/movements';
+import { COLORS } from '../constants/theme';
 
 export default function AddMovementScreen({ navigation }) {
   const { expenses, addExpense } = useExpenses();
@@ -82,7 +76,13 @@ export default function AddMovementScreen({ navigation }) {
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps='handled'>
-      <ChipSelector options={TYPES} selected={type} onSelect={setType} activeColor='#964B00' large />
+      <ChipSelector
+        options={MOVEMENT_TYPES}
+        selected={type}
+        onSelect={setType}
+        activeColor={COLORS.expenseType}
+        large
+      />
 
       <Text style={styles.title}>Agregar {type === 'Expense' ? 'gasto' : 'ingreso'}</Text>
 
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     alignItems: 'center',
   },
-  receiptBtnText: { color: '#007AFF', fontWeight: '500' },
+  receiptBtnText: { color: COLORS.accent, fontWeight: '500' },
   receiptThumbnail: { width: '100%', height: 120, borderRadius: 8, marginBottom: 10 },
   empty: { color: '#555' },
 });

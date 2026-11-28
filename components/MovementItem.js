@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, Image, StyleSheet } from 'react-native';
 import { formatGs } from '../utils/format';
+import { COLORS } from '../constants/theme';
 
 // Fila de un movimiento: descripción, categoría, fecha, miniatura del comprobante y monto
 export default function MovementItem({ movement, onPress }) {
@@ -37,6 +38,6 @@ const styles = StyleSheet.create({
   name: { fontSize: 16, fontWeight: 'bold', color: '#111' },
   meta: { color: '#666', marginTop: 2 },
   thumb: { width: 40, height: 40, borderRadius: 6, marginHorizontal: 8 },
-  income: { color: '#2e7d32', fontWeight: 'bold' },
-  expense: { color: '#c62828', fontWeight: 'bold' },
+  income: { color: COLORS.income, fontWeight: 'bold' },
+  expense: { color: COLORS.expense, fontWeight: 'bold' },
 });

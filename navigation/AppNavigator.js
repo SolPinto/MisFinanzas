@@ -11,6 +11,7 @@ import MovementDetailScreen from '../screens/MovementDetailScreen';
 import RatesScreen from '../screens/RatesScreen';
 import RateDetailScreen from '../screens/RateDetailScreen';
 import StatsScreen from '../screens/StatsScreen';
+import { COLORS } from '../constants/theme';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -71,8 +72,8 @@ export default function AppNavigator() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: '#5F9EA0',
-        tabBarInactiveTintColor: '#5F9EA0',
+        tabBarActiveTintColor: COLORS.tabIcon,
+        tabBarInactiveTintColor: COLORS.tabIcon,
         tabBarIcon: ({ focused, color, size }) => {
           const [active, inactive] = TAB_ICONS[route.name] || ['ellipse', 'ellipse-outline'];
           return <Ionicons name={focused ? active : inactive} size={size || 24} color={color} />;

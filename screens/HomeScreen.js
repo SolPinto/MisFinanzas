@@ -3,17 +3,13 @@ import { View, Text, StyleSheet } from 'react-native';
 import SummaryCard from '../components/SummaryCard';
 import { useExpenses } from '../context/ExpenseContext';
 import { formatGs } from '../utils/format';
+import { getTotals } from '../utils/movements';
+import { COLORS } from '../constants/theme';
 
 export default function HomeScreen() {
   const { expenses, storageError } = useExpenses();
 
-  const ingresos = expenses
-    .filter((e) => e.type === 'Income')
-    .reduce((acc, e) => acc + Number(e.amount), 0);
-  const gastos = expenses
-    .filter((e) => e.type === 'Expense')
-    .reduce((acc, e) => acc + Number(e.amount), 0);
-  const balance = ingresos - gastos;
+  const { income, expense, balance } = getTotals(expenses);
 
   return (
     <View style={styles.container}>
@@ -31,13 +27,13 @@ export default function HomeScreen() {
         <SummaryCard
           style={styles.half}
           label='Ingresos'
-          value={formatGs(ingresos)}
+          value={formatGs(income)}
           valueStyle={styles.income}
         />
         <SummaryCard
           style={styles.half}
           label='Gastos'
-          value={formatGs(gastos)}
+          value={formatGs(expense)}
           valueStyle={styles.expense}
         />
       </View>
@@ -52,7 +48,7 @@ const styles = StyleSheet.create({
   appName: { fontSize: 28, fontWeight: 'bold', color: '#fff', marginBottom: 20 },
   error: {
     backgroundColor: '#fdecea',
-    color: '#c62828',
+    color: COLORS.expense,
     padding: 10,
     borderRadius: 8,
     marginBottom: 12,
@@ -60,8 +56,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 12 },
   half: { flex: 1 },
   balance: { fontSize: 30 },
-  negative: { color: '#c62828' },
-  income: { color: '#2e7d32' },
-  expense: { color: '#c62828' },
+  negative: { color: COLORS.expense },
+  income: { color: COLORS.income },
+  expense: { color: COLORS.expense },
   hint: { textAlign: 'center', color: '#555', marginTop: 10 },
 });

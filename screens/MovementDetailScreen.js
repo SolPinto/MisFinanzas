@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Image, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useExpenses } from '../context/ExpenseContext';
 import { formatGs } from '../utils/format';
+import { COLORS } from '../constants/theme';
 
 export default function MovementDetailScreen({ route, navigation }) {
   const { id } = route.params;
@@ -59,15 +60,15 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#fff', borderRadius: 16, padding: 20, elevation: 2 },
   type: { color: '#666' },
   name: { fontSize: 24, fontWeight: 'bold', color: '#111', marginVertical: 4 },
-  income: { fontSize: 22, fontWeight: 'bold', color: '#2e7d32', marginBottom: 10 },
-  expense: { fontSize: 22, fontWeight: 'bold', color: '#c62828', marginBottom: 10 },
+  income: { fontSize: 22, fontWeight: 'bold', color: COLORS.income, marginBottom: 10 },
+  expense: { fontSize: 22, fontWeight: 'bold', color: COLORS.expense, marginBottom: 10 },
   info: { fontSize: 16, color: '#111', marginBottom: 4 },
   section: { fontSize: 16, fontWeight: 'bold', marginTop: 16, marginBottom: 8 },
   receipt: { width: '100%', height: 300, borderRadius: 8, backgroundColor: '#eee' },
   noReceipt: { color: '#666' },
   deleteBtn: {
     marginTop: 20,
-    backgroundColor: '#FF3B30',
+    backgroundColor: COLORS.danger,
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
