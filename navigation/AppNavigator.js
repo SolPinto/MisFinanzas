@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import AppLayout from '../components/AppLayout';
 import HomeScreen from '../screens/HomeScreen';
-import AddAssetsScreen from '../screens/AddAssetsScreen';
+import AddMovementScreen from '../screens/AddMovementScreen';
 import MovementsScreen from '../screens/MovementsScreen';
 import MovementDetailScreen from '../screens/MovementDetailScreen';
 import RatesScreen from '../screens/RatesScreen';
@@ -27,7 +27,7 @@ function withAppLayout(Component) {
 }
 
 const HomeWithLayout = withAppLayout(HomeScreen);
-const AddAssetsWithLayout = withAppLayout(AddAssetsScreen);
+const AddMovementWithLayout = withAppLayout(AddMovementScreen);
 const MovementsWithLayout = withAppLayout(MovementsScreen);
 const MovementDetailWithLayout = withAppLayout(MovementDetailScreen);
 const RatesWithLayout = withAppLayout(RatesScreen);
@@ -80,7 +80,7 @@ export default function AppNavigator() {
       })}
     >
       <Tab.Screen name='Inicio' component={HomeWithLayout} />
-      <Tab.Screen name='Agregar' component={AddAssetsWithLayout} />
+      <Tab.Screen name='Agregar' component={AddMovementWithLayout} />
       <Tab.Screen name='Movimientos' component={MovementsStack} />
       <Tab.Screen name='Cotizaciones' component={RatesStack} />
       <Tab.Screen name='Estadísticas' component={StatsWithLayout} />
