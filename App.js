@@ -1,6 +1,6 @@
 // App.js
 // Mis Finanzas
-// Tabs (Inicio, Agregar, Movimientos, Estadísticas) + Stack para el detalle de un movimiento
+// Tabs (Inicio, Agregar, Movimientos, Cotizaciones, Estadísticas) + Stacks para los detalles
 import React from 'react';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -15,6 +15,8 @@ import AddAssetsScreen from './screens/AddAssetsScreen';
 import TransactionScreen from './screens/TransactionScreen';
 import TransactionDetailScreen from './screens/TransactionDetailScreen';
 import StatsScreen from './screens/StatsScreen';
+import RatesScreen from './screens/RatesScreen';
+import RateDetailScreen from './screens/RateDetailScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -45,11 +47,14 @@ const AddAssetsScreenWithLayout = withAppLayout(AddAssetsScreen);
 const TransactionScreenWithLayout = withAppLayout(TransactionScreen);
 const TransactionDetailScreenWithLayout = withAppLayout(TransactionDetailScreen);
 const StatsScreenWithLayout = withAppLayout(StatsScreen);
+const RatesScreenWithLayout = withAppLayout(RatesScreen);
+const RateDetailScreenWithLayout = withAppLayout(RateDetailScreen);
 
 function getTabIcon(routeName, focused) {
   if (routeName === 'Inicio') return focused ? 'home' : 'home-outline';
   if (routeName === 'Agregar') return focused ? 'add-circle' : 'add-circle-outline';
   if (routeName === 'Movimientos') return focused ? 'wallet' : 'wallet-outline';
+  if (routeName === 'Cotizaciones') return focused ? 'cash' : 'cash-outline';
   if (routeName === 'Estadísticas') return focused ? 'bar-chart' : 'bar-chart-outline';
   return 'ellipse-outline';
 }
@@ -67,6 +72,24 @@ function TransactionStack() {
         name='TransactionDetail'
         component={TransactionDetailScreenWithLayout}
         options={{ title: 'Detalle' }}
+      />
+    </Stack.Navigator>
+  );
+}
+
+// Stack para la pestaña Cotizaciones (lista y conversor)
+function RatesStack() {
+  return (
+    <Stack.Navigator>
+      <Stack.Screen
+        name='Rates'
+        component={RatesScreenWithLayout}
+        options={{ title: 'Cotizaciones' }}
+      />
+      <Stack.Screen
+        name='RateDetail'
+        component={RateDetailScreenWithLayout}
+        options={({ route }) => ({ title: route.params.rate.code })}
       />
     </Stack.Navigator>
   );
@@ -95,6 +118,7 @@ export default function App() {
           <Tab.Screen name='Inicio' component={HomeScreenWithLayout} />
           <Tab.Screen name='Agregar' component={AddAssetsScreenWithLayout} />
           <Tab.Screen name='Movimientos' component={TransactionStack} />
+          <Tab.Screen name='Cotizaciones' component={RatesStack} />
           <Tab.Screen name='Estadísticas' component={StatsScreenWithLayout} />
         </Tab.Navigator>
       </NavigationContainer>
