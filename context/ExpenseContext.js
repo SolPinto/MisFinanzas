@@ -1,34 +1,33 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { loadMovements, saveMovements } from '../storage/movementsStorage';
 
 const ExpenseContext = createContext();
-const STORAGE_KEY = '@misfinanzas/movimientos';
 
 export function ExpenseProvider({ children }) {
   const [expenses, setExpenses] = useState([]);
   const [loaded, setLoaded] = useState(false);
+  const [storageError, setStorageError] = useState('');
 
-  // Al abrir la app lee los movimientos guardados
+  // Al abrir la app: leer los movimientos guardados
   useEffect(() => {
-    async function loadExpenses() {
+    async function load() {
       try {
-        const json = await AsyncStorage.getItem(STORAGE_KEY);
-        if (json) setExpenses(JSON.parse(json));
+        setExpenses(await loadMovements());
       } catch (e) {
-        console.log('Error al cargar movimientos:', e);
+        setStorageError('No se pudieron leer los movimientos guardados.');
       } finally {
         setLoaded(true);
       }
     }
-    loadExpenses();
+    load();
   }, []);
 
-  // Cada vez que cambia la lista se guardará
-  // Se espera a "loaded" para no sobrescribir lo guardado con la lista vacía inicial
+  // Cada vez que cambia la lista, se guarda.
+  // Se espera a "loaded" para no sobrescribir lo guardado con la lista vacía inicial.
   useEffect(() => {
     if (!loaded) return;
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(expenses)).catch((e) =>
-      console.log('Error al guardar movimientos:', e)
+    saveMovements(expenses).catch(() =>
+      setStorageError('No se pudieron guardar los cambios en el dispositivo.')
     );
   }, [expenses, loaded]);
 
@@ -41,7 +40,9 @@ export function ExpenseProvider({ children }) {
   };
 
   return (
-    <ExpenseContext.Provider value={{ expenses, addExpense, deleteExpense, loaded }}>
+    <ExpenseContext.Provider
+      value={{ expenses, addExpense, deleteExpense, loaded, storageError }}
+    >
       {children}
     </ExpenseContext.Provider>
   );

@@ -1,21 +1,42 @@
 # Mis Finanzas
 
-Proyecto integrador del curso **Desarrollo de Aplicaciones Móviles con React Native** (FPUNA).
-
-App para controlar gastos e ingresos: registro de movimientos por categoría, balance, estadísticas y foto del comprobante con la cámara.
+Aplicación móvil para controlar gastos e ingresos personales en guaraníes, hecha con React Native y Expo. Proyecto integrador del curso **Desarrollo de Aplicaciones Móviles con React Native** (FPUNA).
 
 ## Funcionalidades
-- Formulario controlado de gastos/ingresos con validación
-- Navegación con Bottom Tabs + Stack para el detalle
-- Listas con FlatList 
-- **Cámara:** adjuntar la foto del comprobante a cada movimiento con `expo-camera`, pidiendo el permiso solo al pulsar "Adjuntar comprobante"
-- **Persistencia:** los movimientos se guardan en el dispositivo con AsyncStorage y se mantienen al cerrar la app
+- Registro de gastos e ingresos con descripción, monto, categoría y fecha, con validación del formulario.
+- Foto del comprobante con la cámara (`expo-camera`). El permiso se pide recién al tocar "Adjuntar comprobante".
+- Balance, total de ingresos y total de gastos en la pantalla de inicio.
+- Lista de movimientos y detalle de cada uno, con la foto del comprobante y la opción de eliminarlo.
+- Estadísticas de gastos por categoría.
+- Cotizaciones del día (USD, BRL, ARS, EUR y otras monedas) en guaraníes, consumidas desde una API REST, con estados de carga y error, botón Reintentar y un conversor de monedas.
+- Persistencia local con AsyncStorage: los movimientos se conservan al cerrar la app.
 
 ## Tecnologías
-Expo · React Native · React Navigation · expo-camera · expo-linear-gradient · AsyncStorage
+React Native · Expo · JavaScript · React Navigation (Bottom Tabs + Native Stack) · expo-camera · AsyncStorage · expo-linear-gradient · [ExchangeRate-API](https://www.exchangerate-api.com) (tasas de cambio)
 
-## Ejecutar
+## Instalación y ejecución
 ```bash
+git clone https://github.com/SolPinto/MisFinanzas.git
+cd MisFinanzas
 npm install
 npx expo start
 ```
+Escaneá el código QR con Expo Go, o presioná `a` para abrir la app en el emulador de Android.
+
+## Estructura del proyecto
+```
+MisFinanzas/
+├── App.js                 # Punto de entrada: Provider + NavigationContainer
+├── navigation/            # Tabs y Stacks (AppNavigator.js)
+├── screens/               # Una pantalla por archivo
+├── components/            # Piezas reutilizables (MovementItem, ChipSelector, CameraCapture...)
+├── context/               # Estado compartido de los movimientos (ExpenseContext.js)
+├── storage/               # Lectura y escritura con AsyncStorage
+├── services/              # Comunicación con la API de cotizaciones
+├── constants/             # Colores, categorías y configuración de la API
+├── utils/                 # Formato de montos y cálculos de totales
+└── assets/                # Íconos e imágenes
+```
+
+## Autora
+Evelin Soledad Pinto — Facultad Politécnica, Universidad Nacional de Asunción.
