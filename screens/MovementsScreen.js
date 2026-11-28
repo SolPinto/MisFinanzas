@@ -3,7 +3,7 @@ import { View, Text, FlatList, Pressable, Image, StyleSheet } from 'react-native
 import { useExpenses } from '../context/ExpenseContext';
 import { formatGs } from '../utils/format';
 
-export default function TransactionScreen({ navigation }) {
+export default function MovementsScreen({ navigation }) {
   const { expenses } = useExpenses();
 
   return (
@@ -17,7 +17,7 @@ export default function TransactionScreen({ navigation }) {
       renderItem={({ item }) => (
         <Pressable
           style={styles.row}
-          onPress={() => navigation.navigate('TransactionDetail', { id: item.id })}
+          onPress={() => navigation.navigate('MovementDetail', { id: item.id })}
         >
           <View style={styles.info}>
             <Text style={styles.name}>{item.name}</Text>

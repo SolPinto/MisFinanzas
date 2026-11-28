@@ -3,7 +3,7 @@ import { View, Text, Image, Pressable, StyleSheet, ScrollView } from 'react-nati
 import { useExpenses } from '../context/ExpenseContext';
 import { formatGs } from '../utils/format';
 
-export default function TransactionDetailScreen({ route, navigation }) {
+export default function MovementDetailScreen({ route, navigation }) {
   const { id } = route.params;
   const { expenses, deleteExpense } = useExpenses();
   const item = expenses.find((e) => e.id === id);
