@@ -1,10 +1,10 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { COLORS } from '../constants/theme';
 
 // Grupo de botones tipo "chip" para elegir una opción.
 // options: [{ value, label }]  ·  selected: value elegido  ·  onSelect(value)
-// large: chips más grandes (se usa para elegir Gasto / Ingreso)
-export default function ChipSelector({ options, selected, onSelect, activeColor = '#007AFF', large = false }) {
+export default function ChipSelector({ options, selected, onSelect, activeColor = COLORS.primary }) {
   return (
     <View style={styles.row}>
       {options.map((option) => {
@@ -12,7 +12,7 @@ export default function ChipSelector({ options, selected, onSelect, activeColor 
         return (
           <TouchableOpacity
             key={option.value}
-            style={[styles.chip, large && styles.chipLarge, isActive && { backgroundColor: activeColor, borderColor: activeColor }]}
+            style={[styles.chip, isActive && { backgroundColor: activeColor, borderColor: activeColor }]}
             onPress={() => onSelect(option.value)}
           >
             <Text style={[styles.text, isActive && styles.textActive]}>{option.label}</Text>
@@ -36,10 +36,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ccc',
-    backgroundColor: '#f6f6f6',
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.background,
   },
-  chipLarge: { paddingVertical: 8, paddingHorizontal: 24, borderRadius: 20 },
-  text: { color: '#222', fontWeight: '500', fontSize: 15 },
+  text: { color: COLORS.text, fontWeight: '500', fontSize: 15 },
   textActive: { color: '#fff' },
 });

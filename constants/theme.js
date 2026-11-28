@@ -1,26 +1,33 @@
 import { DefaultTheme } from '@react-navigation/native';
 
-// Colores de la app: se cambian en un solo lugar
+// Paleta de la app: para cambiar el estilo alcanza con editar estos valores
 export const COLORS = {
-  primary: '#1ABC9C', // verde agua del degradado
-  tabIcon: '#5F9EA0',
-  accent: '#007AFF', // botones y enlaces
-  expenseType: '#964B00', // botón "Gasto/Ingreso" seleccionado
-  income: '#2e7d32',
-  expense: '#c62828',
-  danger: '#FF3B30',
-  text: '#111',
-  muted: '#666',
-  card: '#fff',
+  primary: '#1D4289', // azul: encabezados, barra de pestañas, títulos y botones
+  highlight: '#CEDD00', // verde lima: botón +, pestaña activa y botón principal
+  accentSoft: '#EAF2FD', // fondo de íconos
+  cardSoft: '#F1F8FF', // tarjetas celestes (balance, ingresos, gastos)
+  cardSoftBorder: '#DCEBFA',
+  background: '#FAFAFA', // fondo de las pantallas
+  card: '#FFFFFF',
+  text: '#1F2937',
+  muted: '#6B7280',
+  border: '#DDE3EC',
+  income: '#12A150',
+  expense: '#E5484D',
+  danger: '#E5484D',
+  onHeader: '#FFFFFF', // texto sobre el encabezado azul
+  onHeaderMuted: 'rgba(255,255,255,0.8)',
 };
 
-// Tema de React Navigation (lo usa AppLayout para el degradado)
+// Tema de React Navigation
 export const navigationTheme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    text: 'rgba(80, 3, 136, 1)',
-    primary: '#C0C0C0',
-    background: COLORS.primary,
+    primary: COLORS.primary,
+    background: COLORS.background,
+    card: COLORS.card,
+    text: COLORS.text,
+    border: COLORS.border,
   },
 };

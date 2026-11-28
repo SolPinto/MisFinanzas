@@ -1,13 +1,12 @@
-// API pública de cotizaciones (sin API key). Pide atribución a ExchangeRate-API.
+// API pública de cotizaciones referenciales (sin API key). Pide atribución a ExchangeRate-API.
 export const EXCHANGE_API_URL = 'https://open.er-api.com/v6/latest/USD';
 export const EXCHANGE_API_CREDIT_URL = 'https://www.exchangerate-api.com';
 
 // Moneda local de la app
 export const LOCAL_CURRENCY = 'PYG';
 
-// Monedas que se muestran en la pantalla de Cotizaciones
+// Monedas con cotización referencial (el dólar tiene su propia tabla con compra y venta)
 export const CURRENCIES = [
-  { code: 'USD', name: 'Dólar estadounidense', flag: '🇺🇸' },
   { code: 'BRL', name: 'Real brasileño', flag: '🇧🇷' },
   { code: 'ARS', name: 'Peso argentino', flag: '🇦🇷' },
   { code: 'EUR', name: 'Euro', flag: '🇪🇺' },
@@ -18,3 +17,24 @@ export const CURRENCIES = [
   { code: 'JPY', name: 'Yen japonés', flag: '🇯🇵' },
   { code: 'CNY', name: 'Yuan chino', flag: '🇨🇳' },
 ];
+
+// DolarPy: compra y venta del dólar en casas de cambio y bancos de Paraguay (proyecto abierto)
+export const DOLARPY_URL = 'https://dolar.melizeche.com/api/1.0/';
+export const DOLARPY_CREDIT_URL = 'https://github.com/melizeche/dolarPy';
+
+// Nombre que se muestra para cada fuente de DolarPy (en este orden)
+export const DOLLAR_SOURCES = {
+  continental: 'Banco Continental',
+  cambioschaco: 'Cambios Chaco',
+  maxicambios: 'Maxicambios',
+  mundialcambios: 'Mundial Cambios',
+  cambiosalberdi: 'Cambios Alberdi',
+  eurocambios: 'Eurocambios',
+  mydcambios: 'MyD Cambios',
+  bonanza: 'Bonanza Cambios',
+  lamoneda: 'La Moneda',
+  familiar: 'Banco Familiar',
+  gnbfusion: 'Banco GNB',
+  bcp: 'BCP (referencial)',
+  set: 'SET (referencial)',
+};

@@ -1,66 +1,81 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  FlatList,
   Linking,
   Pressable,
+  RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import CurrencyItem from '../components/CurrencyItem';
-import { getExchangeRates } from '../services/exchangeService';
-import { EXCHANGE_API_CREDIT_URL } from '../constants/api';
+import RateTable from '../components/RateTable';
+import SectionTitle from '../components/SectionTitle';
+import { getDollarQuotes, getExchangeRates } from '../services/exchangeService';
+import { DOLARPY_CREDIT_URL, EXCHANGE_API_CREDIT_URL } from '../constants/api';
+import { COLORS } from '../constants/theme';
 
 export default function RatesScreen({ navigation }) {
-  const [rates, setRates] = useState([]);
-  const [updatedAt, setUpdatedAt] = useState('');
+  const [dollar, setDollar] = useState(null); // { quotes, updatedAt }
+  const [others, setOthers] = useState(null); // { rates, updatedAt }
+  const [dollarError, setDollarError] = useState('');
+  const [othersError, setOthersError] = useState('');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState('');
 
-  const loadRates = useCallback(async () => {
-    setError('');
-    try {
-      const data = await getExchangeRates();
-      setRates(data.rates);
-      setUpdatedAt(data.updatedAt);
-    } catch (e) {
-      setRates([]);
-      setError(`No se pudieron cargar las cotizaciones: ${e.message}`);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
+  // Las dos consultas se hacen en paralelo; si una falla, la otra se muestra igual
+  const loadAll = useCallback(async () => {
+    const [dollarResult, othersResult] = await Promise.allSettled([
+      getDollarQuotes(),
+      getExchangeRates(),
+    ]);
+
+    if (dollarResult.status === 'fulfilled') {
+      setDollar(dollarResult.value);
+      setDollarError('');
+    } else {
+      setDollarError(`No se pudo cargar: ${dollarResult.reason.message}`);
     }
+
+    if (othersResult.status === 'fulfilled') {
+      setOthers(othersResult.value);
+      setOthersError('');
+    } else {
+      setOthersError(`No se pudo cargar: ${othersResult.reason.message}`);
+    }
+
+    setLoading(false);
+    setRefreshing(false);
   }, []);
 
   useEffect(() => {
-    loadRates();
-  }, [loadRates]);
+    loadAll();
+  }, [loadAll]);
 
   const handleRetry = () => {
     setLoading(true);
-    loadRates();
+    loadAll();
   };
 
   const handleRefresh = () => {
     setRefreshing(true);
-    loadRates();
+    loadAll();
   };
 
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size='large' />
+        <ActivityIndicator size='large' color={COLORS.primary} />
         <Text style={styles.message}>Cargando cotizaciones...</Text>
       </View>
     );
   }
 
-  if (error) {
+  // Las dos fuentes fallaron: pantalla de error completa
+  if (!dollar && !others) {
     return (
       <View style={styles.center}>
-        <Text style={styles.error}>{error}</Text>
+        <Text style={styles.error}>{dollarError || othersError}</Text>
         <Pressable style={styles.button} onPress={handleRetry}>
           <Text style={styles.buttonText}>REINTENTAR</Text>
         </Pressable>
@@ -68,49 +83,103 @@ export default function RatesScreen({ navigation }) {
     );
   }
 
+  const dollarRows = (dollar?.quotes || []).map((quote) => ({
+    key: quote.id,
+    name: quote.name,
+    values: [quote.compra, quote.venta],
+    onPress: () =>
+      navigation.navigate('RateDetail', {
+        rate: {
+          code: 'USD',
+          name: `Dólar · ${quote.name}`,
+          flag: '🇺🇸',
+          compra: quote.compra,
+          venta: quote.venta,
+        },
+        updatedAt: dollar.updatedAt,
+      }),
+  }));
+
+  const otherRows = (others?.rates || []).map((rate) => ({
+    key: rate.code,
+    flag: rate.flag,
+    name: rate.name,
+    values: [rate.value],
+    onPress: () => navigation.navigate('RateDetail', { rate, updatedAt: others.updatedAt }),
+  }));
+
   return (
-    <FlatList
-      contentContainerStyle={styles.list}
-      data={rates}
-      keyExtractor={(item) => item.code}
-      refreshing={refreshing}
-      onRefresh={handleRefresh}
-      ListHeaderComponent={
-        <Text style={styles.header}>
-          Cuántos guaraníes vale 1 unidad de cada moneda. Tocá una para convertir.
-        </Text>
-      }
-      ListEmptyComponent={<Text style={styles.message}>No hay cotizaciones para mostrar.</Text>}
-      renderItem={({ item }) => (
-        <CurrencyItem
-          flag={item.flag}
-          code={item.code}
-          name={item.name}
-          value={item.value}
-          onPress={() => navigation.navigate('RateDetail', { rate: item, updatedAt })}
-        />
+    <ScrollView
+      contentContainerStyle={styles.container}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
+    >
+      <SectionTitle title='🇺🇸 Dólar' />
+      {dollar ? (
+        <>
+          <RateTable title='Entidad' columns={['Compra', 'Venta']} rows={dollarRows} />
+          <Text style={styles.updated}>Actualizado: {dollar.updatedAt}</Text>
+        </>
+      ) : (
+        <InlineError message={dollarError} onRetry={handleRetry} />
       )}
-      ListFooterComponent={
-        <View style={styles.footer}>
-          {updatedAt ? <Text style={styles.updated}>Actualizado: {updatedAt}</Text> : null}
-          <Text style={styles.credit} onPress={() => Linking.openURL(EXCHANGE_API_CREDIT_URL)}>
-            Tasas por ExchangeRate-API
-          </Text>
-        </View>
-      }
-    />
+
+      <SectionTitle title='Otras monedas' />
+      {others ? (
+        <>
+          <RateTable title='Moneda' columns={['Referencial']} rows={otherRows} />
+          <Text style={styles.updated}>Cotización de mercado del {others.updatedAt}</Text>
+        </>
+      ) : (
+        <InlineError message={othersError} onRetry={handleRetry} />
+      )}
+
+      <Text style={styles.hint}>Tocá una fila para usar el conversor.</Text>
+      <View style={styles.footer}>
+        <Text style={styles.credit} onPress={() => Linking.openURL(DOLARPY_CREDIT_URL)}>
+          Dólar: DolarPy
+        </Text>
+        <Text style={styles.credit} onPress={() => Linking.openURL(EXCHANGE_API_CREDIT_URL)}>
+          Otras monedas: ExchangeRate-API
+        </Text>
+      </View>
+    </ScrollView>
+  );
+}
+
+// Aviso dentro de una sección cuando solo esa fuente falló
+function InlineError({ message, onRetry }) {
+  return (
+    <View style={styles.inlineError}>
+      <Text style={styles.error}>{message}</Text>
+      <Pressable onPress={onRetry}>
+        <Text style={styles.retryLink}>Reintentar</Text>
+      </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { padding: 16 },
+  container: { padding: 20, paddingBottom: 32 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-  message: { textAlign: 'center', color: '#555', marginTop: 12 },
-  header: { color: '#333', marginBottom: 12 },
-  error: { color: '#c62828', textAlign: 'center', marginBottom: 12 },
-  button: { backgroundColor: '#2196f3', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 4 },
+  message: { textAlign: 'center', color: COLORS.muted, marginTop: 12 },
+  error: { color: COLORS.expense, textAlign: 'center', marginBottom: 12 },
+  button: {
+    backgroundColor: COLORS.primary,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
   buttonText: { color: '#fff', fontWeight: 'bold' },
-  footer: { alignItems: 'center', marginTop: 8, marginBottom: 16 },
-  updated: { color: '#666', fontSize: 12 },
-  credit: { color: '#007AFF', fontSize: 12, marginTop: 4 },
+  updated: { color: COLORS.muted, fontSize: 12, marginTop: -8, marginBottom: 16 },
+  inlineError: {
+    alignItems: 'center',
+    backgroundColor: COLORS.cardSoft,
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 16,
+  },
+  retryLink: { color: COLORS.primary, fontWeight: 'bold' },
+  hint: { color: COLORS.muted, textAlign: 'center', marginTop: 4 },
+  footer: { alignItems: 'center', marginTop: 12, gap: 4 },
+  credit: { color: COLORS.primary, fontSize: 12 },
 });

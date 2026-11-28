@@ -8,11 +8,13 @@ Aplicación móvil para controlar gastos e ingresos personales en guaraníes, he
 - Balance, total de ingresos y total de gastos en la pantalla de inicio.
 - Lista de movimientos y detalle de cada uno, con la foto del comprobante y la opción de eliminarlo.
 - Estadísticas de gastos por categoría.
-- Cotizaciones del día (USD, BRL, ARS, EUR y otras monedas) en guaraníes, consumidas desde una API REST, con estados de carga y error, botón Reintentar y un conversor de monedas.
-- Persistencia local con AsyncStorage: los movimientos se conservan al cerrar la app.
+- Cotizaciones: compra y venta del dólar en bancos y casas de cambio de Paraguay, y cotización referencial de otras monedas (real, peso argentino, euro…). Usa dos APIs REST en paralelo, con estados de carga y error, botón Reintentar y un conversor.
+- Inversiones (CDA, bonos, fondos…), ahorro programado y préstamos, con el interés estimado de cada inversión.
+- Patrimonio neto en la pantalla de inicio: balance + inversiones y ahorros − préstamos.
+- Persistencia local con AsyncStorage: movimientos y productos se conservan al cerrar la app.
 
 ## Tecnologías
-React Native · Expo · JavaScript · React Navigation (Bottom Tabs + Native Stack) · expo-camera · AsyncStorage · expo-linear-gradient · [ExchangeRate-API](https://www.exchangerate-api.com) (tasas de cambio)
+React Native · Expo · JavaScript · React Navigation (Bottom Tabs + Native Stack) · expo-camera · AsyncStorage · expo-linear-gradient · [DolarPy](https://github.com/melizeche/dolarPy) (dólar) · [ExchangeRate-API](https://www.exchangerate-api.com) (otras monedas)
 
 ## Instalación y ejecución
 ```bash
@@ -30,10 +32,10 @@ MisFinanzas/
 ├── navigation/            # Tabs y Stacks (AppNavigator.js)
 ├── screens/               # Una pantalla por archivo
 ├── components/            # Piezas reutilizables (MovementItem, ChipSelector, CameraCapture...)
-├── context/               # Estado compartido de los movimientos (ExpenseContext.js)
+├── context/               # Estado compartido: movimientos y productos financieros
 ├── storage/               # Lectura y escritura con AsyncStorage
-├── services/              # Comunicación con la API de cotizaciones
-├── constants/             # Colores, categorías y configuración de la API
+├── services/              # Comunicación con las APIs de cotizaciones
+├── constants/             # Colores, categorías, tipos de producto y URLs de las APIs
 ├── utils/                 # Formato de montos y cálculos de totales
 └── assets/                # Íconos e imágenes
 ```
