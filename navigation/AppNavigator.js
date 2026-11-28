@@ -12,6 +12,10 @@ import MovementDetailScreen from '../screens/MovementDetailScreen';
 import RatesScreen from '../screens/RatesScreen';
 import RateDetailScreen from '../screens/RateDetailScreen';
 import StatsScreen from '../screens/StatsScreen';
+import MoreScreen from '../screens/MoreScreen';
+import ProductsScreen from '../screens/ProductsScreen';
+import ProductFormScreen from '../screens/ProductFormScreen';
+import { PRODUCT_KINDS } from '../constants/products';
 import { COLORS } from '../constants/theme';
 
 const Tab = createBottomTabNavigator();
@@ -35,13 +39,16 @@ const MovementDetailWithLayout = withAppLayout(MovementDetailScreen);
 const RatesWithLayout = withAppLayout(RatesScreen);
 const RateDetailWithLayout = withAppLayout(RateDetailScreen);
 const StatsWithLayout = withAppLayout(StatsScreen);
+const MoreWithLayout = withAppLayout(MoreScreen);
+const ProductsWithLayout = withAppLayout(ProductsScreen);
+const ProductFormWithLayout = withAppLayout(ProductFormScreen);
 
 const TAB_ICONS = {
   Inicio: ['home', 'home-outline'],
   Agregar: ['add-circle', 'add-circle-outline'],
   Movimientos: ['wallet', 'wallet-outline'],
   Cotizaciones: ['cash', 'cash-outline'],
-  Estadísticas: ['bar-chart', 'bar-chart-outline'],
+  Más: ['grid', 'grid-outline'],
 };
 
 // Encabezado de los Stacks con el color principal de la app
@@ -56,8 +63,16 @@ const stackScreenOptions = {
 function MovementsStack() {
   return (
     <Stack.Navigator screenOptions={stackScreenOptions}>
-      <Stack.Screen name='Movements' component={MovementsWithLayout} options={{ title: 'Movimientos' }} />
-      <Stack.Screen name='MovementDetail' component={MovementDetailWithLayout} options={{ title: 'Detalle' }} />
+      <Stack.Screen
+        name='Movements'
+        component={MovementsWithLayout}
+        options={{ title: 'Movimientos' }}
+      />
+      <Stack.Screen
+        name='MovementDetail'
+        component={MovementDetailWithLayout}
+        options={{ title: 'Detalle' }}
+      />
     </Stack.Navigator>
   );
 }
@@ -72,6 +87,26 @@ function RatesStack() {
         component={RateDetailWithLayout}
         options={({ route }) => ({ title: route.params.rate.code })}
       />
+    </Stack.Navigator>
+  );
+}
+
+// Pestaña Más: menú → inversiones, ahorro programado, préstamos y estadísticas
+function MoreStack() {
+  return (
+    <Stack.Navigator screenOptions={stackScreenOptions}>
+      <Stack.Screen name='More' component={MoreWithLayout} options={{ title: 'Más opciones' }} />
+      <Stack.Screen
+        name='Products'
+        component={ProductsWithLayout}
+        options={({ route }) => ({ title: PRODUCT_KINDS[route.params.kind].title })}
+      />
+      <Stack.Screen
+        name='ProductForm'
+        component={ProductFormWithLayout}
+        options={({ route }) => ({ title: PRODUCT_KINDS[route.params.kind].newTitle })}
+      />
+      <Stack.Screen name='Stats' component={StatsWithLayout} options={{ title: 'Estadísticas' }} />
     </Stack.Navigator>
   );
 }
@@ -99,7 +134,7 @@ export default function AppNavigator() {
         options={{ tabBarButton: (props) => <AddTabButton onPress={props.onPress} /> }}
       />
       <Tab.Screen name='Cotizaciones' component={RatesStack} options={{ tabBarLabel: 'Divisas' }} />
-      <Tab.Screen name='Estadísticas' component={StatsWithLayout} />
+      <Tab.Screen name='Más' component={MoreStack} />
     </Tab.Navigator>
   );
 }

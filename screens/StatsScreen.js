@@ -16,7 +16,7 @@ export default function StatsScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.scroll}>
-      <ScreenHeader title='Estadísticas' subtitle='Total gastado'>
+      <ScreenHeader compact subtitle='Total gastado'>
         <Text style={styles.total}>{formatGs(expense)}</Text>
       </ScreenHeader>
 

@@ -8,16 +8,22 @@ import QuickAction from '../components/QuickAction';
 import SummaryCard from '../components/SummaryCard';
 import MovementItem from '../components/MovementItem';
 import { useExpenses } from '../context/ExpenseContext';
+import { useProducts } from '../context/ProductsContext';
 import { formatGs } from '../utils/format';
 import { getTotals } from '../utils/movements';
+import { getProductTotals } from '../utils/products';
 import { COLORS } from '../constants/theme';
 import { USER_NAME } from '../constants/user';
 
 export default function HomeScreen({ navigation }) {
   const { expenses, storageError } = useExpenses();
+  const { products } = useProducts();
   const [showBalance, setShowBalance] = useState(true);
 
   const { income, expense, balance } = getTotals(expenses);
+  const { assets, debts } = getProductTotals(products);
+  // Patrimonio neto: lo que tenés (balance + inversiones + ahorros) menos lo que debés
+  const netWorth = balance + assets - debts;
   const lastMovements = [...expenses].reverse().slice(0, 5);
   const show = (value) => (showBalance ? formatGs(value) : '₲ ••••••');
 
@@ -65,7 +71,7 @@ export default function HomeScreen({ navigation }) {
             icon='pie-chart-outline'
             title='Resumen'
             subtitle='Por categoría'
-            onPress={() => navigation.navigate('Estadísticas')}
+            onPress={() => navigation.navigate('Más', { screen: 'Stats' })}
           />
         </View>
 
@@ -104,6 +110,42 @@ export default function HomeScreen({ navigation }) {
             iconColor={COLORS.expense}
             label='Gastos'
             value={show(expense)}
+            valueStyle={styles.small}
+          />
+        </View>
+
+        <SectionTitle
+          title='Mi patrimonio'
+          right={
+            <Pressable onPress={() => navigation.navigate('Más')} style={styles.linkRow}>
+              <Text style={styles.link}>Ver detalle</Text>
+              <Ionicons name='chevron-forward' size={18} color={COLORS.primary} />
+            </Pressable>
+          }
+        />
+        <SummaryCard
+          icon='stats-chart-outline'
+          label='Patrimonio neto'
+          value={show(netWorth)}
+          valueStyle={[styles.balance, netWorth < 0 && { color: COLORS.expense }]}
+        />
+        <View style={styles.row}>
+          <SummaryCard
+            style={styles.half}
+            vertical
+            icon='trending-up-outline'
+            iconColor={COLORS.income}
+            label='Inversiones y ahorros'
+            value={show(assets)}
+            valueStyle={styles.small}
+          />
+          <SummaryCard
+            style={styles.half}
+            vertical
+            icon='card-outline'
+            iconColor={COLORS.expense}
+            label='Préstamos'
+            value={show(debts)}
             valueStyle={styles.small}
           />
         </View>
