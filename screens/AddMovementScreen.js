@@ -3,6 +3,7 @@ import {
   Alert,
   Button,
   Image,
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -30,20 +31,37 @@ export default function AddMovementScreen({ navigation }) {
   const [date, setDate] = useState(today());
 
   // Estado de la cámara
-  const [permission, requestPermission] = useCameraPermissions();
+  const [, requestPermission, getPermission] = useCameraPermissions();
   const [showCamera, setShowCamera] = useState(false);
   const [receiptUri, setReceiptUri] = useState(null);
 
-  // Permiso contextual: se solicita solo cuando el usuario pulsa "Adjuntar comprobante"
+  // Permiso contextual: se solicita solo cuando el usuario pulsa "Adjuntar comprobante".
+  // Si fue bloqueado (canAskAgain = false), solo se puede activar desde los ajustes del sistema.
   const handleAttachReceipt = async () => {
-    if (!permission?.granted) {
-      const { granted } = await requestPermission();
-      if (!granted) {
-        Alert.alert('Permiso requerido', 'Se necesita la cámara para adjuntar comprobantes.');
-        return;
-      }
+    let current = await getPermission();
+    if (!current.granted && current.canAskAgain) {
+      current = await requestPermission();
     }
-    setShowCamera(true);
+    if (current?.granted) {
+      setShowCamera(true);
+      return;
+    }
+
+    if (current?.canAskAgain === false) {
+      Alert.alert(
+        'Cámara bloqueada',
+        'Para adjuntar la foto del comprobante, activá el permiso de cámara en los ajustes.',
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Abrir ajustes', onPress: () => Linking.openSettings() },
+        ]
+      );
+    } else {
+      Alert.alert(
+        'Permiso necesario',
+        'Usamos la cámara solo para fotografiar comprobantes. Podés guardar el movimiento sin foto.'
+      );
+    }
   };
 
   const handleCapture = (uri) => {
